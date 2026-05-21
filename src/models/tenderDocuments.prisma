@@ -1,0 +1,18 @@
+model tender_documents {
+  id         String   @id @default(uuid())
+  tenderNo   String @unique
+  tenderDate DateTime 
+  itemName   String
+  tenderFile Json
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime?
+  isRemoved  Boolean  @default(false)
+
+  // One-to-One relation
+  purchaseOrder purchase_orders? @relation("TenderToPO")
+
+  // Other relations
+  othersQuote others_tender_quotation[]  @relation("OthersQuotation")
+  costings    tender_costing[]           @relation("TenderDocument")
+  consignee   consignee_details[]        @relation("ConsigneeDetails")
+}

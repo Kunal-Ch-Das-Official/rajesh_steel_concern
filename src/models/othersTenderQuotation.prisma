@@ -1,0 +1,14 @@
+model others_tender_quotation {
+  id          String    @id @unique @default(uuid())
+  companyName String
+  place       String?
+  zone        String
+  quotation   String
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime?
+  isRemoved   Boolean   @default(false)
+
+  // Foreign key + relation
+  documentId String
+  document   tender_documents @relation("OthersQuotation", fields: [documentId], references: [id], onDelete: Cascade)
+}

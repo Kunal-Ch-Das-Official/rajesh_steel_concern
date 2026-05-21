@@ -1,0 +1,49 @@
+model purchase_orders {
+  id                  String   @id @default(uuid())
+  orderingParty       String
+  PONumber            String   @unique()
+  PODate              DateTime
+  // Delivery 
+  deliveryTimelineDetails Json?
+
+  orderWeight         Decimal  @db.Decimal(10, 2) @default(0.00)
+  extendedDp          Json?
+  inspectionAgency    String?
+  orderValue          Decimal  @db.Decimal(10, 2) @default(0.00)
+  paymentTerm         String
+  securityDeposit     Decimal? @db.Decimal(10, 2) @default(0.00)
+  duePayment          Decimal? @db.Decimal(10, 2) @default(0.00)
+  currentStatus       String
+  orderDeliveryStatus String
+
+  isCanceled          Boolean  @default(false)
+  isRemoved           Boolean  @default(false)
+
+  letterOfAcceptance  Json?
+  purchaseOrderDocs   Json?
+
+  createdAt           DateTime  @default(now())
+  updatedAt           DateTime? @updatedAt
+
+  tenderId            String    @unique
+  tenderRelation      tender_documents @relation("TenderToPO", fields: [tenderId], references: [id], onDelete: Cascade)
+
+  consigneeRel        consignee_details[] @relation("PurchaseOrderAndConsignee")
+
+
+  itemId              String?
+  itemRelation        product_catalogue? @relation("ProductCatalogue", fields: [itemId], references: [id])
+
+  // ✅ One-to-One
+  productionRecord    production_record? @relation("PurchaseOrderAndRecordRel")
+
+  rawMaterialPurchase raw_goods_purchase[] @relation("PurchaseOrderRelation")
+
+  dispatch            product_dispatch? @relation("PurchaseOrderDispatch")
+
+  inspectionCall      inspection_call[] @relation("InspectionCall")
+
+  
+  @@index([itemId])
+}
+

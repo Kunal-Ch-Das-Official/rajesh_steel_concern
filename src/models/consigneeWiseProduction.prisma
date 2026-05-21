@@ -1,0 +1,27 @@
+model consignee_wise_production {
+  id String @id @default(uuid())
+  consigneeId String @unique
+  location String
+  quantity Int
+  quantityType QuantityType @default(NOS)
+  startDate DateTime @default(now())
+  deliveryDate DateTime
+  deliveryTimeline Int @default(0)
+  state String
+  rate  Decimal? @db.Decimal(10, 2) @default(0.00)
+  isCompleted Boolean @default(false)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  
+
+  productionRecordId String
+  productionRecordRel production_record @relation("ConsigneeWiseProductionRecord", fields:[productionRecordId], references: [id], onDelete: Cascade)
+  processes production_process[] @relation("ConsigneeWiseProductionRecord")
+  consigneeRel consignee_details? @relation("ConsigneeAndProductionRel",  fields: [consigneeId], references: [id], onDelete: Cascade)
+
+  processAssignStock process_assign_stock[] @relation("ConsigneeWiseProduction")
+  remainderQtyRel consignee_wise_production_remainder? @relation("ConsigneWiseProdRemainderRel")
+}
+
+
+

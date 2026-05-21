@@ -1,0 +1,23 @@
+"use strict";
+var __importDefault = (this && this.__importDefault) || function (mod) {
+    return (mod && mod.__esModule) ? mod : { "default": mod };
+};
+Object.defineProperty(exports, "__esModule", { value: true });
+const express_1 = require("express");
+const addRawMaterialCtrl_1 = __importDefault(require("../../controllers/raw-materials/addRawMaterialCtrl"));
+const updateRawMaterialCtrl_1 = __importDefault(require("../../controllers/raw-materials/updateRawMaterialCtrl"));
+const fetchRawMaterialCtrl_1 = __importDefault(require("../../controllers/raw-materials/fetchRawMaterialCtrl"));
+const delOneRawMaterialTempCtrl_1 = __importDefault(require("../../controllers/raw-materials/remove-temporary/delOneRawMaterialTempCtrl"));
+const delManyRawMaterialTempCtrl_1 = __importDefault(require("../../controllers/raw-materials/remove-temporary/delManyRawMaterialTempCtrl"));
+const delOneRawMaterialPermtCtrl_1 = __importDefault(require("../../controllers/raw-materials/remove-permanent/delOneRawMaterialPermtCtrl"));
+const delManyRawMaterialPermtCtrl_1 = __importDefault(require("../../controllers/raw-materials/remove-permanent/delManyRawMaterialPermtCtrl"));
+const rawMaterialRouter = (0, express_1.Router)();
+rawMaterialRouter.post("/list-new", addRawMaterialCtrl_1.default);
+rawMaterialRouter.patch("/update-item/:itemId", updateRawMaterialCtrl_1.default);
+rawMaterialRouter.get("/fetch-all", fetchRawMaterialCtrl_1.default);
+rawMaterialRouter.get("/fetch/:itemId", fetchRawMaterialCtrl_1.default);
+rawMaterialRouter.delete("/remove-one/temporary/:itemId", delOneRawMaterialTempCtrl_1.default);
+rawMaterialRouter.delete("/remove-many/temporary", delManyRawMaterialTempCtrl_1.default);
+rawMaterialRouter.delete("/remove-one/permanent/:itemId", delOneRawMaterialPermtCtrl_1.default);
+rawMaterialRouter.delete("/remove-many/permanent", delManyRawMaterialPermtCtrl_1.default);
+exports.default = rawMaterialRouter;

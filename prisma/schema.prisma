@@ -1,0 +1,1097 @@
+
+datasource db {
+  provider = "postgresql"
+}
+
+generator client {
+  provider = "prisma-client-js"
+  binaryTargets   = ["native", "linux-musl-openssl-3.0.x"]
+  previewFeatures = []
+}
+
+
+model achieved_qty_from_process {
+    id String @id @default(uuid())
+
+    productionProcessId String @unique
+    productionProcessRel production_process @relation("AchivedQtyByProcess", fields: [productionProcessId], references: [id])
+
+    currentStageName String
+    achivedQtyNos Int @default(0)
+    achivedQtykgs Int @default(0)
+
+    rejectionQty Int @default(0)
+
+    finalQtyNos Int @default(0)
+
+    status QuantityStatus @default(UN_FINISHED)
+
+    createdAt      DateTime       @default(now())
+    updatedAt      DateTime       @updatedAt
+
+}
+
+enum QuantityStatus {
+    FINISHED
+    UN_FINISHED
+}
+
+
+
+model consignee_details {
+  id        String    @id @unique @default(uuid())
+  quantity  String
+  state     String
+  location  String
+  rate      Decimal  @db.Decimal(10, 2) @default(0.00)
+  createdAt DateTime  @default(now())
+  updatedAt DateTime?
+  isRemoved Boolean   @default(false)
+  quantityType   QuantityType @default(NOS)
+
+  // Foreign key + relation
+  tenderId  String
+  consignee tender_documents @relation("ConsigneeDetails", fields: [tenderId], references: [id], onDelete: Cascade)
+
+  purchaseOrderId String?
+  purchaseOrder   purchase_orders? @relation("PurchaseOrderAndConsignee", fields: [purchaseOrderId], references: [id])
+
+  productionRel consignee_wise_production? @relation("ConsigneeAndProductionRel")
+}
+
+
+enum QuantityType {
+  NOS
+  SET
+}
+
+model consignee_wise_production {
+  id String @id @default(uuid())
+  consigneeId String @unique
+  location String
+  quantity Int
+  quantityType QuantityType @default(NOS)
+  startDate DateTime @default(now())
+  deliveryDate DateTime
+  deliveryTimeline Int @default(0)
+  state String
+  rate  Decimal? @db.Decimal(10, 2) @default(0.00)
+  isCompleted Boolean @default(false)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  
+
+  productionRecordId String
+  productionRecordRel production_record @relation("ConsigneeWiseProductionRecord", fields:[productionRecordId], references: [id], onDelete: Cascade)
+  processes production_process[] @relation("ConsigneeWiseProductionRecord")
+  consigneeRel consignee_details? @relation("ConsigneeAndProductionRel",  fields: [consigneeId], references: [id], onDelete: Cascade)
+
+  processAssignStock process_assign_stock[] @relation("ConsigneeWiseProduction")
+  remainderQtyRel consignee_wise_production_remainder? @relation("ConsigneWiseProdRemainderRel")
+}
+
+
+
+
+
+model consignee_wise_production_remainder {
+     id String @id @default(uuid())
+
+     consigneeWiseProdId String @unique()
+     consigneeWiseProductionRel consignee_wise_production @relation("ConsigneWiseProdRemainderRel", fields: [consigneeWiseProdId], references: [id], onDelete: Cascade)
+     
+     remainingQtyNos Int @default(0)
+     remainingQtyKgs Decimal? @db.Decimal(10, 2) @default(0.00)
+     remainingQtyType QuantityType @default(NOS)
+     
+     remainingTimeline Int @default(0)
+  
+     createdAt DateTime @default(now())
+     updatedAt DateTime @updatedAt
+     @@index([consigneeWiseProdId])
+}
+
+model costing_approval_decision {
+  id               String          @id @default(uuid())
+  approvalStatus   approval_status @default(PENDING)
+  rejectionMessage String?
+  createdAt        DateTime        @default(now())
+  updatedAt        DateTime?
+  isRemoved        Boolean         @default(false)
+  operationDoneBy  String?
+  doneBy           users_data?     @relation("ApprovalDoneByUser", fields: [operationDoneBy], references: [id], onDelete: SetNull)
+
+  costingId       String
+  costingSheetRel tender_costing @relation("CostingSheetRelation", fields: [costingId], references: [id], onDelete: Cascade)
+}
+
+enum approval_status {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+
+model generate_weekly_payment {
+    id             String         @id @default(uuid())
+    labourId       String
+    labourDetails  labour_details @relation("LabourWeeklyPayment", fields: [labourId], references: [id], onDelete: Cascade)
+    totalHours     String
+    startDate      DateTime       @default(now())
+    endDate        DateTime       @default(now())
+    totalPayment   String
+    paymentVoucher Json
+    createdAt      DateTime       @default(now())
+    updatedAt      DateTime       @updatedAt
+    isRemoved Boolean @default(false)
+}
+
+
+
+
+model inhouse_production {
+  id String @id @default(uuid())
+
+  processId String 
+  processRel production_process @relation("InhouseProductionProcess", fields: [processId], references: [id], onDelete: Cascade)
+
+
+  typeOfWork String
+  totalProducedItem Int @default(0)
+  totalPlayingHours String @default("0")
+  dateOfWork DateTime
+  producedQuantity Int
+  rejection Int @default(0)
+  lowProductionReason String?
+
+  isTeamWork Boolean @default(false)
+  eachItemTimeTook   Decimal @db.Decimal(10, 2) @default(0.00)
+  costPerPiece       Decimal @db.Decimal(10, 2) @default(0.00)
+  totalLabourCharges Decimal @db.Decimal(10, 2) @default(0.00)
+
+  workingLabours inhouse_production_labour[] @relation("InhouseProductionLabour")
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  isRemoved Boolean @default(false)
+}
+
+
+
+
+model inhouse_production_labour {
+  id String @id @default(uuid())
+
+  labourId String
+  productionId String?
+
+  machineId String?   // nullable machine
+  taskType String?    // loading / unloading / operating
+
+  workingHour Decimal @db.Decimal(10, 2) @default(0.00)
+  dateOfWork DateTime @default(now())
+  isAbsent Boolean @default(false)
+
+  labour labour_details @relation("ProductionLabourRef", fields: [labourId], references: [id], onDelete: Cascade)
+
+  production inhouse_production? @relation("InhouseProductionLabour", fields: [productionId], references: [id], onDelete: Cascade)
+
+  machine machine_list?  @relation("MachineDetails", fields: [machineId], references: [id])
+
+  @@index([productionId])
+
+  
+}
+
+model inspection_documents {
+     id String @id @default(uuid())
+     documentName String
+     accessUrl String?
+     publicId String?
+     createdAt DateTime @default(now())
+     updatedAt DateTime @updatedAt
+     
+    //  Relations 
+     inspectionProcessId String
+     inspectionRel inspection_process @relation("InspectionDocumentsRel", fields: [inspectionProcessId], references: [id], onDelete: Cascade)
+
+}
+
+
+
+
+model inspection_process {
+ id String @id @default(uuid())
+
+ inspectionStatus InspectionStatus @default(PENDING)
+ inspectionResultStatus InspectionResultStatus @default(NOT_DONE_YET)
+
+ inspectionDocuments inspection_documents[] @relation("InspectionDocumentsRel")
+
+ rejectionReason String?
+
+ isActive Boolean @default(true)
+
+ inspectionDate DateTime?
+
+ inspectionCallId String
+ inspectionCallRel inspection_call @relation("InspectionProcessRel", fields:[inspectionCallId], references:[id], onDelete: Cascade)
+
+ createdAt DateTime @default(now())
+ updatedAt DateTime @updatedAt
+}
+
+
+
+
+
+model inspection_call {
+ id String @id @default(uuid())
+
+ callType InspectionCallType @default(INSPECTION_CALL)
+ callDocument Json?
+
+ isCallUpload Boolean @default(false)
+ submittedAt DateTime?
+ inspectionDate DateTime?
+
+
+ purchaseOrderId String
+ purchaseOrderRel purchase_orders @relation("InspectionCall", fields: [purchaseOrderId], references:[id], onDelete: Cascade)
+
+ inspectionProcess inspection_process[] @relation("InspectionProcessRel")
+
+ createdAt DateTime @default(now())
+ updatedAt DateTime @updatedAt
+}
+
+
+enum InspectionStatus {
+    PENDING
+    COMPLETED
+    REJECTED
+}
+
+enum InspectionResultStatus {
+    NOT_DONE_YET
+    PASS
+    FAILED
+}
+
+
+
+
+
+enum InspectionPhase {
+    INSPECTION
+    RE_INSPECTION
+}
+
+enum InspectionCallType {
+    INSPECTION_CALL
+    RE_INSPECTION_CALL
+}
+
+
+
+
+model labour_details {
+    id          String   @id @default(uuid())
+    labourName  String
+    phoneNumber String   @unique
+    dailyWage   String
+    isFixedWage Boolean @default(false)
+    isRemoved   Boolean  @default(false)
+    createdAt   DateTime @default(now())
+    updatedAt   DateTime @updatedAt
+
+    productions inhouse_production_labour[] @relation("ProductionLabourRef")
+    payment     generate_weekly_payment[] @relation("LabourWeeklyPayment")
+}
+
+
+model machine_list {
+    id          String   @id @default(uuid())
+    machineName String   @unique
+    createdAt   DateTime @default(now())
+    updatedAt   DateTime @updatedAt
+    isRemoved   Boolean  @default(false)
+
+    productionAndMachineRel inhouse_production_labour[] @relation("MachineDetails")
+}
+
+
+model notification {
+  id         String   @id @default(uuid())
+  title      String
+  message    String
+  type       NotificationType
+  entityType String?
+  entityId   String?
+  createdAt  DateTime @default(now())
+
+  recipients user_notification[] @relation("NotificationRel")
+}
+
+
+
+
+model user_notification {
+  id              String   @id @default(uuid())
+  userId          String
+  notificationId  String
+  isRead          Boolean  @default(false)
+  createdAt       DateTime @default(now())
+
+  // Relations
+  user         users_data  @relation("UserNotificationRel", fields: [userId], references: [id], onDelete: Cascade)
+  notification notification @relation("NotificationRel", fields: [notificationId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([userId, isRead])
+}
+
+enum NotificationType {
+  INFO
+  SUCCESS
+  WARNING
+  ERROR
+}
+
+
+model others_tender_quotation {
+  id          String    @id @unique @default(uuid())
+  companyName String
+  place       String?
+  zone        String
+  quotation   String
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime?
+  isRemoved   Boolean   @default(false)
+
+  // Foreign key + relation
+  documentId String
+  document   tender_documents @relation("OthersQuotation", fields: [documentId], references: [id], onDelete: Cascade)
+}
+
+model process_assign_stock {
+  id String @id @default(uuid())
+
+  consigneeWiseProductionId String
+  rawMaterialId      String
+
+  productionRecord consignee_wise_production @relation("ConsigneeWiseProduction", fields: [consigneeWiseProductionId], references: [id], onDelete: Cascade)
+
+  rawMaterial raw_materials @relation("ProcessAssignStockAndRawMaterials", fields: [rawMaterialId], references: [id], onDelete: Cascade)
+
+  @@unique([consigneeWiseProductionId, rawMaterialId])
+
+  rawPurchases raw_goods_purchase[] @relation("PurchaseToProcessStock")
+
+  consumptions production_raw_consumption[] @relation("ProductStockAndConsumption")
+
+  availableQtyNos Int @default(0)
+  availableQtyKgs Decimal @db.Decimal(10, 2) @default(0.00)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+
+model produced_item_stock {
+    id String @id @default(uuid())
+
+    
+    productId String @unique
+    productRel product_catalogue @relation("StockOfProductCatalogue",  fields: [productId], references: [id], onDelete: Cascade)
+    
+    availableQtyNos Decimal @db.Decimal(10, 2) @default(0.00)
+    availableQtyKgs Decimal @db.Decimal(10, 2) @default(0.00)
+
+    totalRejectedQty Int @default(0)
+
+    activityHistory ready_stock_activity_history[] @relation("ReadyStockActivityHistory")
+  
+    createdAt DateTime @default(now())
+    updatedAt DateTime @updatedAt
+
+}
+
+model product_catalogue {
+  id String @id @default(uuid())
+  itemName String
+  itemDescription String
+  itemMeasurement String
+  itemWeight      Decimal @db.Decimal(10, 2) @default(0.00)
+  itemPhoto Json?
+  createdAt DateTime @default(now())
+  updatedAt DateTime? @updatedAt
+  isRemoved Boolean @default(false)
+  currentStock    Decimal @db.Decimal(10, 2) @default(0.00)
+
+
+//One purchase order many products 
+  purchaseOrders purchase_orders[] @relation("ProductCatalogue")
+
+// One Product many Production records 
+  productionRecords production_record[] @relation("ProductionRecordProduct")
+
+  currentStockRef produced_item_stock? @relation("StockOfProductCatalogue")
+
+  dispatch dispatch_items? @relation("ProductDispatch")
+}
+
+model product_dispatch {
+  id               String          @id @default(uuid())
+  dispatchNumber   String          @unique
+  
+  // 🔗 Relations
+  purchaseOrderId  String @unique
+  purchaseOrderRel purchase_orders @relation("PurchaseOrderDispatch", fields: [purchaseOrderId], references: [id])
+  
+  // 📦 Items (1-to-Many)
+  items            dispatch_items[] @relation("DispatchItemRef")
+
+  // 📊 Status & Tracking
+  status           DispatchStatus @default(CREATED)
+  statusLogs       dispatch_status_log[] @relation("ProductDispatchLog") 
+  
+  // 🚛 Logistics Data
+  transportProvider String?
+  vehicleNumber    String?
+  lrNumber         String? 
+  driverContact    String?         // Critical for real-world dispatch
+  estimatedArrival DateTime?
+  
+  // 📅 Timeline
+  packedAt         DateTime?
+  inspectedAt      DateTime?
+  dispatchedAt     DateTime?
+  deliveredAt      DateTime?
+  
+  // 📎 Attachments
+  documents        dispatch_documents[] @relation("DispatchDocuments")
+
+  remarks          String?         @db.Text
+  createdAt        DateTime        @default(now())
+  updatedAt        DateTime        @updatedAt
+  deletedAt        DateTime?       // For soft deletes
+}
+
+
+
+
+
+model dispatch_items {
+  id          String           @id @default(uuid())
+  dispatchId  String
+  dispatch    product_dispatch @relation("DispatchItemRef", fields: [dispatchId], references: [id], onDelete: Cascade)
+
+  productId   String @unique
+  productRel  product_catalogue @relation("ProductDispatch", fields: [productId], references: [id])
+
+  quantity      Decimal  @db.Decimal(12, 3) // Decimal is safer than Int for weight/qty
+  unitOfMeasure String   @default("NOS")    // Unit of Measure
+  
+  batchNumber String?          // Essential for traceability
+  heatNumber  String?          // Specific to steel/metals
+  
+  createdAt   DateTime         @default(now())
+
+  @@index([dispatchId])
+  @@index([productId])
+}
+
+
+
+model dispatch_documents {
+  id         String           @id @default(uuid())
+  dispatchId String
+  dispatch   product_dispatch @relation("DispatchDocuments", fields: [dispatchId], references: [id])
+ 
+  type       DocumentType
+  url        String
+  publicId   String 
+  
+  uploadedAt DateTime         @default(now())
+
+  @@index([dispatchId])
+}
+
+// 🛡️ The Scalability "Secret Sauce": The Audit Log
+
+
+model dispatch_status_log {
+  id         String           @id @default(uuid())
+  dispatchId String
+  dispatch   product_dispatch @relation("ProductDispatchLog", fields: [dispatchId], references: [id])
+  
+  status     DispatchStatus
+  changedBy  String           // User ID
+  comment    String?
+  
+  createdAt  DateTime         @default(now())
+
+  @@index([dispatchId])
+}
+
+
+enum DispatchStatus {
+  CREATED
+  APPROVED
+  PROCESSING
+  PACKING
+  PACKED
+  UNDER_INSPECTION
+  INSPECTION_APPROVED
+  INSPECTION_REJECTED
+  DOCUMENTS_PREPARED
+  READY_FOR_DISPATCH
+  DISPATCHED
+  IN_TRANSIT
+  DELIVERED
+  RECEIVED_AT_SITE
+  ACCEPTED
+  REJECTED_AT_SITE
+  RETURN_INITIATED
+  RETURNED
+  CANCELLED
+}
+
+enum DocumentType {
+  INVOICE
+  EWAY_BILL
+  DELIVERY_CHALLAN
+  TEST_CERTIFICATE
+  PACKING_LIST
+  PROOF_OF_DELIVERY
+  INSPECTION_REPORT
+}
+
+model production_process {
+  id                    String                    @id @default(uuid())
+  consigneeWiseProdId   String
+  consigneeWiseProductionRecord consignee_wise_production @relation("ConsigneeWiseProductionRecord", fields: [consigneeWiseProdId], references: [id], onDelete: Cascade)
+
+  stepName              String
+  stepType              ProductionStepType
+  totalPhase            Int                       @default(0)
+  productionType        PlanType                  @default(FULL_PRODUCTION)
+  status                ProcessStatus             @default(NOT_STARTED)
+  plannedQuantity       Int                       @default(0)
+
+  // --- DYNAMIC CHAIN FIELDS ---
+  // This allows Stage 2 to know Stage 1 was its parent
+  previousProcessId     String?                   @unique
+  previousProcess       production_process?       @relation("ProcessChain", fields: [previousProcessId], references: [id])
+  nextProcess           production_process?       @relation("ProcessChain")
+  
+  // Helps with frontend sorting (Stage 1, 2, 3...)
+  sequenceOrder         Int                       @default(1) 
+  // ----------------------------
+
+  startedAt             DateTime                  @default(now())
+  completedAt           DateTime?
+
+  expectedDaysTook      Int                       @default(0)
+  expectedDaysTookDate  DateTime?
+  maxCompletionLimit    Int                       @default(0)
+
+  inhouseProductionRel  inhouse_production[]      @relation("InhouseProductionProcess")
+  vendorProductionRel   vendor_production?        @relation("VendorProductionProcessRef")
+  stockMovements        stock_movement_record[]   @relation("StockMovementAndProduction")
+  rawConsumptions       production_raw_consumption[] @relation("ProcessRawConsumptions")
+  achievedQtyRel        achieved_qty_from_process? @relation("AchivedQtyByProcess")
+
+  createdAt             DateTime                  @default(now())
+  updatedAt             DateTime                  @updatedAt
+  isRemoved             Boolean                   @default(false)
+  isFinished            Boolean                   @default(false)
+}
+
+enum ProductionStepType {
+    VENDOR
+    INHOUSE
+}
+
+enum PlanType {
+  PART_PRODUCTION
+  FULL_PRODUCTION
+}
+
+enum ProcessStatus {
+  NOT_STARTED
+  IN_PROGRESS
+  PAUSED
+  COMPLETED
+}
+
+
+
+
+
+model production_raw_consumption {
+  id String @id @default(uuid())
+
+  productionProcessId String
+  productionProcessRel production_process @relation("ProcessRawConsumptions", fields: [productionProcessId], references: [id], onDelete: Cascade)
+
+  rawMaterialId String
+  rawMaterialRel raw_materials @relation("RawMaterialConsumption", fields: [rawMaterialId], references: [id], onDelete: Cascade)
+
+  consumedQty Int
+  consumedAt DateTime @default(now())
+
+  // EXIT from stock
+  processAssignStockId String
+  processAssignStock process_assign_stock @relation("ProductStockAndConsumption", fields: [processAssignStockId], references: [id], onDelete: Cascade)
+
+} 
+
+
+model production_record {
+  id String @id @default(uuid())
+
+  purchaseOrderId String @unique
+  purchaseOrderRel purchase_orders @relation("PurchaseOrderAndRecordRel", fields: [purchaseOrderId], references: [id], onDelete: Cascade)
+
+  catalogueId String
+  productCatalogueRef product_catalogue @relation("ProductionRecordProduct", fields: [catalogueId], references: [id], onDelete: Cascade)
+
+  isFinished Boolean @default(false)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  isRemoved Boolean @default(false)
+
+
+  consigneeWiseProductionRecord consignee_wise_production[] @relation("ConsigneeWiseProductionRecord")
+
+  @@index([purchaseOrderId])
+}
+
+
+
+
+
+
+model purchase_orders {
+  id                  String   @id @default(uuid())
+  orderingParty       String
+  PONumber            String   @unique()
+  PODate              DateTime
+  // Delivery 
+  deliveryTimelineDetails Json?
+
+  orderWeight         Decimal  @db.Decimal(10, 2) @default(0.00)
+  extendedDp          Json?
+  inspectionAgency    String?
+  orderValue          Decimal  @db.Decimal(10, 2) @default(0.00)
+  paymentTerm         String
+  securityDeposit     Decimal? @db.Decimal(10, 2) @default(0.00)
+  duePayment          Decimal? @db.Decimal(10, 2) @default(0.00)
+  currentStatus       String
+  orderDeliveryStatus String
+
+  isCanceled          Boolean  @default(false)
+  isRemoved           Boolean  @default(false)
+
+  letterOfAcceptance  Json?
+  purchaseOrderDocs   Json?
+
+  createdAt           DateTime  @default(now())
+  updatedAt           DateTime? @updatedAt
+
+  tenderId            String    @unique
+  tenderRelation      tender_documents @relation("TenderToPO", fields: [tenderId], references: [id], onDelete: Cascade)
+
+  consigneeRel        consignee_details[] @relation("PurchaseOrderAndConsignee")
+
+
+  itemId              String?
+  itemRelation        product_catalogue? @relation("ProductCatalogue", fields: [itemId], references: [id])
+
+  // ✅ One-to-One
+  productionRecord    production_record? @relation("PurchaseOrderAndRecordRel")
+
+  rawMaterialPurchase raw_goods_purchase[] @relation("PurchaseOrderRelation")
+
+  dispatch            product_dispatch? @relation("PurchaseOrderDispatch")
+
+  inspectionCall      inspection_call[] @relation("InspectionCall")
+
+  
+  @@index([itemId])
+}
+
+
+
+model push_subscription {
+  id        String   @id @default(uuid())
+  userId    String
+  endpoint  String   @unique
+  p256dh    String
+  auth      String
+  createdAt DateTime @default(now())
+
+  user users_data @relation("WebPushSubscriptionAndUserRel", fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+
+model raw_goods_purchase {
+  id String @id @default(uuid())
+
+  sellerName String?
+  quantity Int
+  weight    Decimal @db.Decimal(10, 2) @default(0.00)
+  totalCost Decimal @db.Decimal(10, 2) @default(0.00)
+  dateOfPurchase DateTime
+
+  rawMaterialId String
+  rawMaterial     raw_materials  @relation("RawMaterialToPurchase", fields: [rawMaterialId], references: [id], onDelete: Cascade)
+
+  purchaseOrderId String
+  purchaseOrder   purchase_orders @relation("PurchaseOrderRelation", fields: [purchaseOrderId], references: [id], onDelete: Cascade)
+
+  // Link to production stock (AFTER production starts)
+  processAssignStockId String?
+  processAssignStock   process_assign_stock? @relation("PurchaseToProcessStock", fields: [processAssignStockId], references: [id], onDelete: Cascade)
+
+  stockMovements  stock_movement_record[] @relation("StockMovementAndPurchase")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  isRemoved Boolean @default(false)
+  
+}
+
+
+model raw_material_stock {
+  id String @id @default(uuid())
+
+  rawMaterialId  String   @unique
+  rawMaterialRel raw_materials  @relation("RawMaterialStock", fields: [rawMaterialId], references: [id], onDelete: Cascade)
+
+  availableQtyNos Int @default(0)
+  availableQtyKgs Decimal @db.Decimal(10, 2) @default(0.00)
+
+  movementRecord stock_movement_record[] @relation("StockMovementRecord")
+  
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+
+model raw_materials {
+  id               String                 @id @default(uuid())
+  itemName         String
+  ratePerKg         Decimal @db.Decimal(10, 2) @default(0.00)
+  weightPerPcs      Decimal @db.Decimal(10, 2) @default(0.00)
+  inwardCarriageCharge    Decimal @db.Decimal(10, 2) @default(0.00)
+  createdAt        DateTime               @default(now())
+  updatedAt        DateTime?
+  isRemoved        Boolean                @default(false)
+
+  tenderCostingData tender_costing_raw_data[] @relation("RawMaterials")
+  rawGoodsPurchases raw_goods_purchase[]     @relation("RawMaterialToPurchase") 
+  // ✅ STOCK (ADDED)
+  stock raw_material_stock?  @relation("RawMaterialStock")
+  // ✅ Production consumption relation
+  productionConsumptions production_raw_consumption[] @relation("RawMaterialConsumption")
+  processAssignedStocks process_assign_stock[] @relation("ProcessAssignStockAndRawMaterials")
+
+}
+
+
+
+model ready_stock_activity_history {
+  id String @id @default(uuid())
+
+  activityType ActivityType
+
+  producedItemStockId String
+  producedItemStockRel produced_item_stock @relation("ReadyStockActivityHistory", fields: [producedItemStockId], references: [id], onDelete: Cascade)
+
+  activityQtyNos Int @default(0)
+  activityQtyKgs Int @default(0)
+
+  activityQtyRejectionNos Int @default(0)
+
+  itemMovedFrom String?
+  itemMovedTo String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+enum ActivityType {
+  INHOUSE_ENTRY
+  VENDOR_ENTRY
+  DISPATCH
+}
+
+model stock_movement_record {
+  id String @id @default(uuid())
+
+  rawMaterialStockId  String
+  rawMaterialStockRel raw_material_stock @relation("StockMovementRecord", fields: [rawMaterialStockId], references: [id], onDelete: Cascade)
+
+  typeOfMovement MovementType
+
+  rawPurchaseId  String?
+  rawPurchaseRel raw_goods_purchase? @relation("StockMovementAndPurchase", fields: [rawPurchaseId], references: [id], onDelete: Cascade)
+
+  productionProcessId  String?
+  productionProcessRel production_process? @relation("StockMovementAndProduction", fields: [productionProcessId], references: [id], onDelete: Cascade)
+
+  movementQtyNos Int @default(0)
+  movementQtyKgs Int @default(0)
+
+  itemMovedFrom String? 
+  itemMovedTo String
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+
+enum MovementType {
+  NEW_PURCHASE
+  START_PROCESS
+}
+
+model tender_costing {
+  id                 String    @id @default(uuid())
+  costingFor         String
+  costingSheet       Json
+  isRemoved          Boolean   @default(false)
+  isApproved         Boolean?  // null = pending, true = approved, false = rejected
+  approvedBy         String?
+  amendment          Boolean?
+  createdAt          DateTime  @default(now())
+  updatedAt          DateTime?
+
+
+  approvalDecision costing_approval_decision[] @relation("CostingSheetRelation")
+  rawCostingData   tender_costing_raw_data[]   @relation("TenderCostingSheet")
+  creatorId        String
+  creator          users_data                  @relation("CostingCreator", fields: [creatorId], references: [id], onDelete: Cascade)
+  tenderId         String
+  tenderDocs       tender_documents            @relation("TenderDocument", fields: [tenderId], references: [id], onDelete: Cascade)
+}
+
+
+
+model tender_costing_raw_data {
+  id              String         @id @default(uuid())
+  itemDescription String
+  makingCharges   Json
+  salesPromotion  String
+  profitMargin    String
+  freightCharges  Json
+  gstCharges      String
+  createdAt       DateTime       @default(now())
+  updatedAt       DateTime?
+
+  // Many raw materials
+  rawMaterials    raw_materials[] @relation("RawMaterials")
+
+  // costing sheet
+  costingSheetId  String
+  costingSheetRel tender_costing @relation("TenderCostingSheet", fields: [costingSheetId], references: [id], onDelete: Cascade)
+}
+
+
+
+
+model tender_documents {
+  id         String   @id @default(uuid())
+  tenderNo   String @unique
+  tenderDate DateTime 
+  itemName   String
+  tenderFile Json
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime?
+  isRemoved  Boolean  @default(false)
+
+  // One-to-One relation
+  purchaseOrder purchase_orders? @relation("TenderToPO")
+
+  // Other relations
+  othersQuote others_tender_quotation[]  @relation("OthersQuotation")
+  costings    tender_costing[]           @relation("TenderDocument")
+  consignee   consignee_details[]        @relation("ConsigneeDetails")
+}
+
+
+model users_data {
+  id               String    @id @default(uuid())
+  userName         String    @unique
+  fullName         String
+  emailId          String    @unique
+  isEmailVerified  Boolean   @default(false)
+  isActive         Boolean   @default(true)
+  password         String?
+  isGoogleUser     Boolean   @default(false)
+  avatar           String?
+  avatarPublicId   String?
+  phoneNumber      String?
+  phoneVerified    Boolean   @default(false)
+  role             Role      @default(USER)
+  address          String?
+  pinCode          String?
+  city             String?
+  state            String?
+  country          String?
+  ordersCount      Int       @default(0)
+  directorResponse String    @default("PENDING")
+  respondBy        String?
+  respondAt        DateTime?
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+  isRemoved        Boolean   @default(false)
+
+  // ✅ One-to-many Passkeys
+  passkeys users_passkey[] @relation("UserPasskeyRel")
+  pushSubscriptions push_subscription[] @relation("WebPushSubscriptionAndUserRel")
+
+  // --- Relations ---
+  costings          tender_costing[]              @relation("CostingCreator")
+  costingDone       Boolean                       @default(false)
+  approved          Boolean?
+  notifications     user_notification[] @relation("UserNotificationRel")
+  approvalDecisions costing_approval_decision[]   @relation("ApprovalDoneByUser")
+  vendorProdRef     vendor_production[]           @relation("VendorDetailsRef")
+}
+
+
+enum Role {
+    DIRECTOR
+    EMPLOYEE
+    VENDOR
+    USER
+    HUMAN_RESOURCE
+}
+
+
+model users_passkey {
+  id           String      @id @default(uuid())
+
+  // WebAuthn fields
+  credentialId String      @unique
+  publicKey    String
+  counter      Int
+  deviceType   DeviceType  @default(singleDevice)
+  backedUp     Boolean
+  transports   Json?
+
+  // Relation
+  userId  String
+  user    users_data @relation("UserPasskeyRel", fields: [userId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@index([userId])
+}
+
+
+enum DeviceType {
+singleDevice 
+multiDevice
+}
+
+model vendor_production {
+  id String @id @default(uuid())
+
+  processId String @unique
+  productionProcessRel production_process @relation("VendorProductionProcessRef", fields: [processId], references: [id])
+
+  vendorId String
+  vendorRef users_data @relation("VendorDetailsRef", fields: [vendorId], references: [id])
+  rate  Decimal @db.Decimal(10, 2) @default(0.00)
+  expectedDays          Int
+  calculateExpectedDate DateTime @default(now())
+
+  status VendorJobStatus  @default(OPEN)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  sent vendor_sent_record[] @relation("VendorSupplyRel")
+
+  receipts vendor_receipt[] @relation("VendorSupplyAndReceiveRel")
+}
+
+enum VendorJobStatus {
+  OPEN
+  PARTIALLY_RECEIVED
+  CLOSED
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+model vendor_receipt {
+  id String @id @default(uuid())
+
+  vendorProductionId String
+  vendorProduction vendor_production @relation("VendorSupplyAndReceiveRel", fields: [vendorProductionId], references: [id])
+
+  sentId String
+  sentRel vendor_sent_record @relation("VendorSentAndReceiptRel", fields: [sentId], references: [id])
+
+  receivedDate DateTime
+  receivedQty Int
+  rejectedQty Int @default(0)
+  remarks String
+
+  truckNumber String?
+  transportProvider String?
+  
+  createdAt DateTime @default(now())
+  updatedAt DateTime?
+}
+
+model vendor_sent_record {
+   id String @id @default(uuid())
+
+  vendorProductionId String
+  vendorProduction vendor_production @relation("VendorSupplyRel", fields: [vendorProductionId], references: [id])
+
+  sentDate DateTime
+  sentQty Int
+  remarks String
+
+  truckNumber String
+  transportProvider String 
+
+  receipts vendor_receipt[] @relation("VendorSentAndReceiptRel")
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+}

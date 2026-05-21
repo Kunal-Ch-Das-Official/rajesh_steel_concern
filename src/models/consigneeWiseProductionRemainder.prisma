@@ -1,0 +1,16 @@
+model consignee_wise_production_remainder {
+     id String @id @default(uuid())
+
+     consigneeWiseProdId String @unique()
+     consigneeWiseProductionRel consignee_wise_production @relation("ConsigneWiseProdRemainderRel", fields: [consigneeWiseProdId], references: [id], onDelete: Cascade)
+     
+     remainingQtyNos Int @default(0)
+     remainingQtyKgs Decimal? @db.Decimal(10, 2) @default(0.00)
+     remainingQtyType QuantityType @default(NOS)
+     
+     remainingTimeline Int @default(0)
+  
+     createdAt DateTime @default(now())
+     updatedAt DateTime @updatedAt
+     @@index([consigneeWiseProdId])
+}

@@ -1,0 +1,13 @@
+model labour_details {
+    id          String   @id @default(uuid())
+    labourName  String
+    phoneNumber String   @unique
+    dailyWage   String
+    isFixedWage Boolean @default(false)
+    isRemoved   Boolean  @default(false)
+    createdAt   DateTime @default(now())
+    updatedAt   DateTime @updatedAt
+
+    productions inhouse_production_labour[] @relation("ProductionLabourRef")
+    payment     generate_weekly_payment[] @relation("LabourWeeklyPayment")
+}

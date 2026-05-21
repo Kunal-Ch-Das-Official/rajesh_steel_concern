@@ -1,0 +1,29 @@
+model stock_movement_record {
+  id String @id @default(uuid())
+
+  rawMaterialStockId  String
+  rawMaterialStockRel raw_material_stock @relation("StockMovementRecord", fields: [rawMaterialStockId], references: [id], onDelete: Cascade)
+
+  typeOfMovement MovementType
+
+  rawPurchaseId  String?
+  rawPurchaseRel raw_goods_purchase? @relation("StockMovementAndPurchase", fields: [rawPurchaseId], references: [id], onDelete: Cascade)
+
+  productionProcessId  String?
+  productionProcessRel production_process? @relation("StockMovementAndProduction", fields: [productionProcessId], references: [id], onDelete: Cascade)
+
+  movementQtyNos Int @default(0)
+  movementQtyKgs Int @default(0)
+
+  itemMovedFrom String? 
+  itemMovedTo String
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+
+enum MovementType {
+  NEW_PURCHASE
+  START_PROCESS
+}

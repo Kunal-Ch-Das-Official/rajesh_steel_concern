@@ -1,0 +1,23 @@
+"use strict";
+var __importDefault = (this && this.__importDefault) || function (mod) {
+    return (mod && mod.__esModule) ? mod : { "default": mod };
+};
+Object.defineProperty(exports, "__esModule", { value: true });
+const express_1 = require("express");
+const createCostingsCtrl_1 = __importDefault(require("../../controllers/tender-operations/costing-report/createCostingsCtrl"));
+const roleAccessVerifier_1 = __importDefault(require("../../middleware/role-validator/roleAccessVerifier"));
+const fetchAllCostingsCtrl_1 = __importDefault(require("../../controllers/tender-operations/costing-report/fetchAllCostingsCtrl"));
+const delOneCostingReportPermtCtrl_1 = __importDefault(require("../../controllers/tender-operations/costing-report/delOneCostingReportPermtCtrl"));
+const fetchConsigneeByTenderCtrl_1 = __importDefault(require("../../controllers/tender-operations/consignee/fetchConsigneeByTenderCtrl"));
+const fetchRawCostingDataCtrl_1 = __importDefault(require("../../controllers/tender-operations/costing-report/fetchRawCostingDataCtrl"));
+const updateRejectedSheetCtrl_1 = __importDefault(require("../../controllers/tender-operations/costing-report/updateRejectedSheetCtrl"));
+const tenderCostingRouter = (0, express_1.Router)();
+tenderCostingRouter.post("/create-costing/:tenderDocId", (0, roleAccessVerifier_1.default)("EMPLOYEE", "DIRECTOR"), createCostingsCtrl_1.default);
+tenderCostingRouter.patch("/update-old-costing/:costingId", (0, roleAccessVerifier_1.default)("EMPLOYEE", "DIRECTOR"), updateRejectedSheetCtrl_1.default);
+tenderCostingRouter.get("/fetch-record", (0, roleAccessVerifier_1.default)("DIRECTOR"), fetchAllCostingsCtrl_1.default);
+tenderCostingRouter.get("/fetch-record/:costingId", fetchAllCostingsCtrl_1.default);
+tenderCostingRouter.delete("/remove-costing-report/:costingReportId", delOneCostingReportPermtCtrl_1.default);
+tenderCostingRouter.get("/fetch-consignee/:tenderId", fetchConsigneeByTenderCtrl_1.default);
+tenderCostingRouter.get("/fetch-raw-costing-data", fetchRawCostingDataCtrl_1.default);
+tenderCostingRouter.get("/fetch-raw-costing-data/:costingDocId", fetchRawCostingDataCtrl_1.default);
+exports.default = tenderCostingRouter;

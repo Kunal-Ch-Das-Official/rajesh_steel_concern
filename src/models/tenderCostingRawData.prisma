@@ -1,0 +1,20 @@
+model tender_costing_raw_data {
+  id              String         @id @default(uuid())
+  itemDescription String
+  makingCharges   Json
+  salesPromotion  String
+  profitMargin    String
+  freightCharges  Json
+  gstCharges      String
+  createdAt       DateTime       @default(now())
+  updatedAt       DateTime?
+
+  // Many raw materials
+  rawMaterials    raw_materials[] @relation("RawMaterials")
+
+  // costing sheet
+  costingSheetId  String
+  costingSheetRel tender_costing @relation("TenderCostingSheet", fields: [costingSheetId], references: [id], onDelete: Cascade)
+}
+
+

@@ -1,0 +1,20 @@
+model tender_costing {
+  id                 String    @id @default(uuid())
+  costingFor         String
+  costingSheet       Json
+  isRemoved          Boolean   @default(false)
+  isApproved         Boolean?  // null = pending, true = approved, false = rejected
+  approvedBy         String?
+  amendment          Boolean?
+  createdAt          DateTime  @default(now())
+  updatedAt          DateTime?
+
+
+  approvalDecision costing_approval_decision[] @relation("CostingSheetRelation")
+  rawCostingData   tender_costing_raw_data[]   @relation("TenderCostingSheet")
+  creatorId        String
+  creator          users_data                  @relation("CostingCreator", fields: [creatorId], references: [id], onDelete: Cascade)
+  tenderId         String
+  tenderDocs       tender_documents            @relation("TenderDocument", fields: [tenderId], references: [id], onDelete: Cascade)
+}
+

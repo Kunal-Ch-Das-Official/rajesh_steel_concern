@@ -1,0 +1,26 @@
+model consignee_details {
+  id        String    @id @unique @default(uuid())
+  quantity  String
+  state     String
+  location  String
+  rate      Decimal  @db.Decimal(10, 2) @default(0.00)
+  createdAt DateTime  @default(now())
+  updatedAt DateTime?
+  isRemoved Boolean   @default(false)
+  quantityType   QuantityType @default(NOS)
+
+  // Foreign key + relation
+  tenderId  String
+  consignee tender_documents @relation("ConsigneeDetails", fields: [tenderId], references: [id], onDelete: Cascade)
+
+  purchaseOrderId String?
+  purchaseOrder   purchase_orders? @relation("PurchaseOrderAndConsignee", fields: [purchaseOrderId], references: [id])
+
+  productionRel consignee_wise_production? @relation("ConsigneeAndProductionRel")
+}
+
+
+enum QuantityType {
+  NOS
+  SET
+}

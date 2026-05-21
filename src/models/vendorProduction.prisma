@@ -1,0 +1,51 @@
+model vendor_production {
+  id String @id @default(uuid())
+
+  processId String @unique
+  productionProcessRel production_process @relation("VendorProductionProcessRef", fields: [processId], references: [id])
+
+  vendorId String
+  vendorRef users_data @relation("VendorDetailsRef", fields: [vendorId], references: [id])
+  rate  Decimal @db.Decimal(10, 2) @default(0.00)
+  expectedDays          Int
+  calculateExpectedDate DateTime @default(now())
+
+  status VendorJobStatus  @default(OPEN)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  sent vendor_sent_record[] @relation("VendorSupplyRel")
+
+  receipts vendor_receipt[] @relation("VendorSupplyAndReceiveRel")
+}
+
+enum VendorJobStatus {
+  OPEN
+  PARTIALLY_RECEIVED
+  CLOSED
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

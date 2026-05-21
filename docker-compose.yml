@@ -1,0 +1,14 @@
+services:
+  backend:
+    image: rsc2025/backend:latest
+    container_name: backend_server
+    restart: always
+    ports:
+      - "8000:8000"
+    env_file:
+      - .env
+    security_opt:
+      - no-new-privileges:true
+    networks:
+      rsc_network:
+      driver: bridge

@@ -1,0 +1,27 @@
+"use strict";
+var __importDefault = (this && this.__importDefault) || function (mod) {
+    return (mod && mod.__esModule) ? mod : { "default": mod };
+};
+Object.defineProperty(exports, "__esModule", { value: true });
+const express_1 = require("express");
+const addNewLabourCtrl_1 = __importDefault(require("../../controllers/employee-management/labours/addNewLabourCtrl"));
+const updateLabourDetailsCtrl_1 = __importDefault(require("../../controllers/employee-management/labours/updateLabourDetailsCtrl"));
+const getLabourDataCtrl_1 = __importDefault(require("../../controllers/employee-management/labours/getLabourDataCtrl"));
+const removeOneLabourTempCtrl_1 = __importDefault(require("../../controllers/employee-management/labours/temporary-remove/removeOneLabourTempCtrl"));
+const deleteManyLabourDetailsTempCtrl_1 = __importDefault(require("../../controllers/employee-management/labours/temporary-remove/deleteManyLabourDetailsTempCtrl"));
+const removeOneLabourPermtCtrl_1 = __importDefault(require("../../controllers/employee-management/labours/permanent-remove/removeOneLabourPermtCtrl"));
+const removeManyLabourDetailsPermtCtrl_1 = __importDefault(require("../../controllers/employee-management/labours/permanent-remove/removeManyLabourDetailsPermtCtrl"));
+const geniricLabourJobCtrl_1 = __importDefault(require("../../controllers/employee-management/labours/work/geniricLabourJobCtrl"));
+const fetchLaboursTasksCtrl_1 = __importDefault(require("../../controllers/employee-management/labours/work/fetchLaboursTasksCtrl"));
+const labourManagementRouter = (0, express_1.Router)();
+labourManagementRouter.post("/add-new", addNewLabourCtrl_1.default);
+labourManagementRouter.patch("/update/:labourId", updateLabourDetailsCtrl_1.default);
+labourManagementRouter.get("/fetch/:labourId", getLabourDataCtrl_1.default);
+labourManagementRouter.get("/fetch", getLabourDataCtrl_1.default);
+labourManagementRouter.delete("/remove-temporary/single/:labourId", removeOneLabourTempCtrl_1.default);
+labourManagementRouter.delete("/remove-temporary/many", deleteManyLabourDetailsTempCtrl_1.default);
+labourManagementRouter.delete("/remove-permanent/single/:labourId", removeOneLabourPermtCtrl_1.default);
+labourManagementRouter.delete("/remove-permanent/many", removeManyLabourDetailsPermtCtrl_1.default);
+labourManagementRouter.post("/geniric-labour-job", geniricLabourJobCtrl_1.default);
+labourManagementRouter.get("/fetch-labour-job", fetchLaboursTasksCtrl_1.default);
+exports.default = labourManagementRouter;

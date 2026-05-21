@@ -1,0 +1,19 @@
+model vendor_sent_record {
+   id String @id @default(uuid())
+
+  vendorProductionId String
+  vendorProduction vendor_production @relation("VendorSupplyRel", fields: [vendorProductionId], references: [id])
+
+  sentDate DateTime
+  sentQty Int
+  remarks String
+
+  truckNumber String
+  transportProvider String 
+
+  receipts vendor_receipt[] @relation("VendorSentAndReceiptRel")
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+}

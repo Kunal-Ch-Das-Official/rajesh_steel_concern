@@ -1,0 +1,20 @@
+model raw_materials {
+  id               String                 @id @default(uuid())
+  itemName         String
+  ratePerKg         Decimal @db.Decimal(10, 2) @default(0.00)
+  weightPerPcs      Decimal @db.Decimal(10, 2) @default(0.00)
+  inwardCarriageCharge    Decimal @db.Decimal(10, 2) @default(0.00)
+  createdAt        DateTime               @default(now())
+  updatedAt        DateTime?
+  isRemoved        Boolean                @default(false)
+
+  tenderCostingData tender_costing_raw_data[] @relation("RawMaterials")
+  rawGoodsPurchases raw_goods_purchase[]     @relation("RawMaterialToPurchase") 
+  // ✅ STOCK (ADDED)
+  stock raw_material_stock?  @relation("RawMaterialStock")
+  // ✅ Production consumption relation
+  productionConsumptions production_raw_consumption[] @relation("RawMaterialConsumption")
+  processAssignedStocks process_assign_stock[] @relation("ProcessAssignStockAndRawMaterials")
+
+}
+

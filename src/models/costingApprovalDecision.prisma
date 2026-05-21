@@ -1,0 +1,19 @@
+model costing_approval_decision {
+  id               String          @id @default(uuid())
+  approvalStatus   approval_status @default(PENDING)
+  rejectionMessage String?
+  createdAt        DateTime        @default(now())
+  updatedAt        DateTime?
+  isRemoved        Boolean         @default(false)
+  operationDoneBy  String?
+  doneBy           users_data?     @relation("ApprovalDoneByUser", fields: [operationDoneBy], references: [id], onDelete: SetNull)
+
+  costingId       String
+  costingSheetRel tender_costing @relation("CostingSheetRelation", fields: [costingId], references: [id], onDelete: Cascade)
+}
+
+enum approval_status {
+  PENDING
+  APPROVED
+  REJECTED
+}

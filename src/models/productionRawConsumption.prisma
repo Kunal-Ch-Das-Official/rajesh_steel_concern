@@ -1,0 +1,17 @@
+model production_raw_consumption {
+  id String @id @default(uuid())
+
+  productionProcessId String
+  productionProcessRel production_process @relation("ProcessRawConsumptions", fields: [productionProcessId], references: [id], onDelete: Cascade)
+
+  rawMaterialId String
+  rawMaterialRel raw_materials @relation("RawMaterialConsumption", fields: [rawMaterialId], references: [id], onDelete: Cascade)
+
+  consumedQty Int
+  consumedAt DateTime @default(now())
+
+  // EXIT from stock
+  processAssignStockId String
+  processAssignStock process_assign_stock @relation("ProductStockAndConsumption", fields: [processAssignStockId], references: [id], onDelete: Cascade)
+
+} 

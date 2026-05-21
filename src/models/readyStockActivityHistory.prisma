@@ -1,0 +1,25 @@
+model ready_stock_activity_history {
+  id String @id @default(uuid())
+
+  activityType ActivityType
+
+  producedItemStockId String
+  producedItemStockRel produced_item_stock @relation("ReadyStockActivityHistory", fields: [producedItemStockId], references: [id], onDelete: Cascade)
+
+  activityQtyNos Int @default(0)
+  activityQtyKgs Int @default(0)
+
+  activityQtyRejectionNos Int @default(0)
+
+  itemMovedFrom String?
+  itemMovedTo String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+enum ActivityType {
+  INHOUSE_ENTRY
+  VENDOR_ENTRY
+  DISPATCH
+}

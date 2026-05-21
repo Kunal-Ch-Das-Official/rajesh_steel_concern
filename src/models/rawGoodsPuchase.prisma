@@ -1,0 +1,25 @@
+model raw_goods_purchase {
+  id String @id @default(uuid())
+
+  sellerName String?
+  quantity Int
+  weight    Decimal @db.Decimal(10, 2) @default(0.00)
+  totalCost Decimal @db.Decimal(10, 2) @default(0.00)
+  dateOfPurchase DateTime
+
+  rawMaterialId String
+  rawMaterial     raw_materials  @relation("RawMaterialToPurchase", fields: [rawMaterialId], references: [id], onDelete: Cascade)
+
+  purchaseOrderId String
+  purchaseOrder   purchase_orders @relation("PurchaseOrderRelation", fields: [purchaseOrderId], references: [id], onDelete: Cascade)
+
+  // Link to production stock (AFTER production starts)
+  processAssignStockId String?
+  processAssignStock   process_assign_stock? @relation("PurchaseToProcessStock", fields: [processAssignStockId], references: [id], onDelete: Cascade)
+
+  stockMovements  stock_movement_record[] @relation("StockMovementAndPurchase")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  isRemoved Boolean @default(false)
+  
+}

@@ -1,0 +1,15 @@
+model generate_weekly_payment {
+    id             String         @id @default(uuid())
+    labourId       String
+    labourDetails  labour_details @relation("LabourWeeklyPayment", fields: [labourId], references: [id], onDelete: Cascade)
+    totalHours     String
+    startDate      DateTime       @default(now())
+    endDate        DateTime       @default(now())
+    totalPayment   String
+    paymentVoucher Json
+    createdAt      DateTime       @default(now())
+    updatedAt      DateTime       @updatedAt
+    isRemoved Boolean @default(false)
+}
+
+

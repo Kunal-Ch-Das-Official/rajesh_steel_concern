@@ -1,0 +1,60 @@
+model production_process {
+  id                    String                    @id @default(uuid())
+  consigneeWiseProdId   String
+  consigneeWiseProductionRecord consignee_wise_production @relation("ConsigneeWiseProductionRecord", fields: [consigneeWiseProdId], references: [id], onDelete: Cascade)
+
+  stepName              String
+  stepType              ProductionStepType
+  totalPhase            Int                       @default(0)
+  productionType        PlanType                  @default(FULL_PRODUCTION)
+  status                ProcessStatus             @default(NOT_STARTED)
+  plannedQuantity       Int                       @default(0)
+
+  // --- DYNAMIC CHAIN FIELDS ---
+  // This allows Stage 2 to know Stage 1 was its parent
+  previousProcessId     String?                   @unique
+  previousProcess       production_process?       @relation("ProcessChain", fields: [previousProcessId], references: [id])
+  nextProcess           production_process?       @relation("ProcessChain")
+  
+  // Helps with frontend sorting (Stage 1, 2, 3...)
+  sequenceOrder         Int                       @default(1) 
+  // ----------------------------
+
+  startedAt             DateTime                  @default(now())
+  completedAt           DateTime?
+
+  expectedDaysTook      Int                       @default(0)
+  expectedDaysTookDate  DateTime?
+  maxCompletionLimit    Int                       @default(0)
+
+  inhouseProductionRel  inhouse_production[]      @relation("InhouseProductionProcess")
+  vendorProductionRel   vendor_production?        @relation("VendorProductionProcessRef")
+  stockMovements        stock_movement_record[]   @relation("StockMovementAndProduction")
+  rawConsumptions       production_raw_consumption[] @relation("ProcessRawConsumptions")
+  achievedQtyRel        achieved_qty_from_process? @relation("AchivedQtyByProcess")
+
+  createdAt             DateTime                  @default(now())
+  updatedAt             DateTime                  @updatedAt
+  isRemoved             Boolean                   @default(false)
+  isFinished            Boolean                   @default(false)
+}
+
+enum ProductionStepType {
+    VENDOR
+    INHOUSE
+}
+
+enum PlanType {
+  PART_PRODUCTION
+  FULL_PRODUCTION
+}
+
+enum ProcessStatus {
+  NOT_STARTED
+  IN_PROGRESS
+  PAUSED
+  COMPLETED
+}
+
+
+

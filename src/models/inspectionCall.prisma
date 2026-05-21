@@ -1,0 +1,88 @@
+
+
+model inspection_documents {
+     id String @id @default(uuid())
+     documentName String
+     accessUrl String?
+     publicId String?
+     createdAt DateTime @default(now())
+     updatedAt DateTime @updatedAt
+     
+    //  Relations 
+     inspectionProcessId String
+     inspectionRel inspection_process @relation("InspectionDocumentsRel", fields: [inspectionProcessId], references: [id], onDelete: Cascade)
+
+}
+
+
+model inspection_process {
+ id String @id @default(uuid())
+
+ inspectionStatus InspectionStatus @default(PENDING)
+ inspectionResultStatus InspectionResultStatus @default(NOT_DONE_YET)
+
+ inspectionDocuments inspection_documents[] @relation("InspectionDocumentsRel")
+
+ rejectionReason String?
+
+ isActive Boolean @default(true)
+
+ inspectionDate DateTime?
+
+ inspectionCallId String
+ inspectionCallRel inspection_call @relation("InspectionProcessRel", fields:[inspectionCallId], references:[id], onDelete: Cascade)
+
+ createdAt DateTime @default(now())
+ updatedAt DateTime @updatedAt
+}
+
+
+
+model inspection_call {
+ id String @id @default(uuid())
+
+ callType InspectionCallType @default(INSPECTION_CALL)
+ callDocument Json?
+
+ isCallUpload Boolean @default(false)
+ submittedAt DateTime?
+ inspectionDate DateTime?
+
+
+ purchaseOrderId String
+ purchaseOrderRel purchase_orders @relation("InspectionCall", fields: [purchaseOrderId], references:[id], onDelete: Cascade)
+
+ inspectionProcess inspection_process[] @relation("InspectionProcessRel")
+
+ createdAt DateTime @default(now())
+ updatedAt DateTime @updatedAt
+}
+
+
+enum InspectionStatus {
+    PENDING
+    COMPLETED
+    REJECTED
+}
+
+enum InspectionResultStatus {
+    NOT_DONE_YET
+    PASS
+    FAILED
+}
+
+
+
+
+
+enum InspectionPhase {
+    INSPECTION
+    RE_INSPECTION
+}
+
+enum InspectionCallType {
+    INSPECTION_CALL
+    RE_INSPECTION_CALL
+}
+
+

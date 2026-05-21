@@ -1,0 +1,26 @@
+model achieved_qty_from_process {
+    id String @id @default(uuid())
+
+    productionProcessId String @unique
+    productionProcessRel production_process @relation("AchivedQtyByProcess", fields: [productionProcessId], references: [id])
+
+    currentStageName String
+    achivedQtyNos Int @default(0)
+    achivedQtykgs Int @default(0)
+
+    rejectionQty Int @default(0)
+
+    finalQtyNos Int @default(0)
+
+    status QuantityStatus @default(UN_FINISHED)
+
+    createdAt      DateTime       @default(now())
+    updatedAt      DateTime       @updatedAt
+
+}
+
+enum QuantityStatus {
+    FINISHED
+    UN_FINISHED
+}
+

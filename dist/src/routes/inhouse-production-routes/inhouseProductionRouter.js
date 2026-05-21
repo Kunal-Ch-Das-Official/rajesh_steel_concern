@@ -1,0 +1,25 @@
+"use strict";
+var __importDefault = (this && this.__importDefault) || function (mod) {
+    return (mod && mod.__esModule) ? mod : { "default": mod };
+};
+Object.defineProperty(exports, "__esModule", { value: true });
+const express_1 = require("express");
+const addNewProductionRecordCtrl_1 = __importDefault(require("../../controllers/production-records/inhouse-productions/daily-production-logs/addNewProductionRecordCtrl"));
+const updateProductionRecordCtrl_1 = __importDefault(require("../../controllers/production-records/inhouse-productions/daily-production-logs/updateProductionRecordCtrl"));
+const getProductionRecordsCtrl_1 = __importDefault(require("../../controllers/production-records/inhouse-productions/daily-production-logs/getProductionRecordsCtrl"));
+const tempDelProductionRecordOneCtrl_1 = __importDefault(require("../../controllers/production-records/inhouse-productions/daily-production-logs/temporary-remove/tempDelProductionRecordOneCtrl"));
+const tempDelProductionRecordManyCtrl_1 = __importDefault(require("../../controllers/production-records/inhouse-productions/daily-production-logs/temporary-remove/tempDelProductionRecordManyCtrl"));
+const delOneProductionRecordPermtCtrl_1 = __importDefault(require("../../controllers/production-records/inhouse-productions/daily-production-logs/permanent-remove/delOneProductionRecordPermtCtrl"));
+const delManyProductionRecordPermtCtrl_1 = __importDefault(require("../../controllers/production-records/inhouse-productions/daily-production-logs/permanent-remove/delManyProductionRecordPermtCtrl"));
+const fetchProductionLogsByProcessCtrl_1 = __importDefault(require("../../controllers/production-records/inhouse-productions/daily-production-logs/fetchProductionLogsByProcessCtrl"));
+const inhouseProductionRouter = (0, express_1.Router)();
+inhouseProductionRouter.post("/add-new-record", addNewProductionRecordCtrl_1.default);
+inhouseProductionRouter.get("/daily-logs/:processId", fetchProductionLogsByProcessCtrl_1.default);
+inhouseProductionRouter.patch("/update-record/:recordId", updateProductionRecordCtrl_1.default);
+inhouseProductionRouter.get("/get-record/:recordId", getProductionRecordsCtrl_1.default);
+inhouseProductionRouter.get("/get-records", getProductionRecordsCtrl_1.default);
+inhouseProductionRouter.delete("/remove-temporary/one/:recordId", tempDelProductionRecordOneCtrl_1.default);
+inhouseProductionRouter.delete("/remove-temporary/many", tempDelProductionRecordManyCtrl_1.default);
+inhouseProductionRouter.delete("/remove-permanently/one/:recordId", delOneProductionRecordPermtCtrl_1.default);
+inhouseProductionRouter.delete("/remove-permanently/many", delManyProductionRecordPermtCtrl_1.default);
+exports.default = inhouseProductionRouter;

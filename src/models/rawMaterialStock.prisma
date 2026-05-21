@@ -1,0 +1,14 @@
+model raw_material_stock {
+  id String @id @default(uuid())
+
+  rawMaterialId  String   @unique
+  rawMaterialRel raw_materials  @relation("RawMaterialStock", fields: [rawMaterialId], references: [id], onDelete: Cascade)
+
+  availableQtyNos Int @default(0)
+  availableQtyKgs Decimal @db.Decimal(10, 2) @default(0.00)
+
+  movementRecord stock_movement_record[] @relation("StockMovementRecord")
+  
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}

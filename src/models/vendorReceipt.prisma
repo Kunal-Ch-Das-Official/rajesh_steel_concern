@@ -1,0 +1,20 @@
+model vendor_receipt {
+  id String @id @default(uuid())
+
+  vendorProductionId String
+  vendorProduction vendor_production @relation("VendorSupplyAndReceiveRel", fields: [vendorProductionId], references: [id])
+
+  sentId String
+  sentRel vendor_sent_record @relation("VendorSentAndReceiptRel", fields: [sentId], references: [id])
+
+  receivedDate DateTime
+  receivedQty Int
+  rejectedQty Int @default(0)
+  remarks String
+
+  truckNumber String?
+  transportProvider String?
+  
+  createdAt DateTime @default(now())
+  updatedAt DateTime?
+}

@@ -1,0 +1,24 @@
+model production_record {
+  id String @id @default(uuid())
+
+  purchaseOrderId String @unique
+  purchaseOrderRel purchase_orders @relation("PurchaseOrderAndRecordRel", fields: [purchaseOrderId], references: [id], onDelete: Cascade)
+
+  catalogueId String
+  productCatalogueRef product_catalogue @relation("ProductionRecordProduct", fields: [catalogueId], references: [id], onDelete: Cascade)
+
+  isFinished Boolean @default(false)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  isRemoved Boolean @default(false)
+
+
+  consigneeWiseProductionRecord consignee_wise_production[] @relation("ConsigneeWiseProductionRecord")
+
+  @@index([purchaseOrderId])
+}
+
+
+
+

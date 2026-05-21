@@ -1,0 +1,22 @@
+model process_assign_stock {
+  id String @id @default(uuid())
+
+  consigneeWiseProductionId String
+  rawMaterialId      String
+
+  productionRecord consignee_wise_production @relation("ConsigneeWiseProduction", fields: [consigneeWiseProductionId], references: [id], onDelete: Cascade)
+
+  rawMaterial raw_materials @relation("ProcessAssignStockAndRawMaterials", fields: [rawMaterialId], references: [id], onDelete: Cascade)
+
+  @@unique([consigneeWiseProductionId, rawMaterialId])
+
+  rawPurchases raw_goods_purchase[] @relation("PurchaseToProcessStock")
+
+  consumptions production_raw_consumption[] @relation("ProductStockAndConsumption")
+
+  availableQtyNos Int @default(0)
+  availableQtyKgs Decimal @db.Decimal(10, 2) @default(0.00)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}

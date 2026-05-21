@@ -1,0 +1,48 @@
+model users_data {
+  id               String    @id @default(uuid())
+  userName         String    @unique
+  fullName         String
+  emailId          String    @unique
+  isEmailVerified  Boolean   @default(false)
+  isActive         Boolean   @default(true)
+  password         String?
+  isGoogleUser     Boolean   @default(false)
+  avatar           String?
+  avatarPublicId   String?
+  phoneNumber      String?
+  phoneVerified    Boolean   @default(false)
+  role             Role      @default(USER)
+  address          String?
+  pinCode          String?
+  city             String?
+  state            String?
+  country          String?
+  ordersCount      Int       @default(0)
+  directorResponse String    @default("PENDING")
+  respondBy        String?
+  respondAt        DateTime?
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+  isRemoved        Boolean   @default(false)
+
+  // ✅ One-to-many Passkeys
+  passkeys users_passkey[] @relation("UserPasskeyRel")
+  pushSubscriptions push_subscription[] @relation("WebPushSubscriptionAndUserRel")
+
+  // --- Relations ---
+  costings          tender_costing[]              @relation("CostingCreator")
+  costingDone       Boolean                       @default(false)
+  approved          Boolean?
+  notifications     user_notification[] @relation("UserNotificationRel")
+  approvalDecisions costing_approval_decision[]   @relation("ApprovalDoneByUser")
+  vendorProdRef     vendor_production[]           @relation("VendorDetailsRef")
+}
+
+
+enum Role {
+    DIRECTOR
+    EMPLOYEE
+    VENDOR
+    USER
+    HUMAN_RESOURCE
+}

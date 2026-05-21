@@ -1,0 +1,26 @@
+model users_passkey {
+  id           String      @id @default(uuid())
+
+  // WebAuthn fields
+  credentialId String      @unique
+  publicKey    String
+  counter      Int
+  deviceType   DeviceType  @default(singleDevice)
+  backedUp     Boolean
+  transports   Json?
+
+  // Relation
+  userId  String
+  user    users_data @relation("UserPasskeyRel", fields: [userId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@index([userId])
+}
+
+
+enum DeviceType {
+singleDevice 
+multiDevice
+}

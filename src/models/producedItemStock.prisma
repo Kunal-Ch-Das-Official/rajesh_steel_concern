@@ -1,0 +1,18 @@
+model produced_item_stock {
+    id String @id @default(uuid())
+
+    
+    productId String @unique
+    productRel product_catalogue @relation("StockOfProductCatalogue",  fields: [productId], references: [id], onDelete: Cascade)
+    
+    availableQtyNos Decimal @db.Decimal(10, 2) @default(0.00)
+    availableQtyKgs Decimal @db.Decimal(10, 2) @default(0.00)
+
+    totalRejectedQty Int @default(0)
+
+    activityHistory ready_stock_activity_history[] @relation("ReadyStockActivityHistory")
+  
+    createdAt DateTime @default(now())
+    updatedAt DateTime @updatedAt
+
+}

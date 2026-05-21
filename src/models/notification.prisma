@@ -1,0 +1,34 @@
+model notification {
+  id         String   @id @default(uuid())
+  title      String
+  message    String
+  type       NotificationType
+  entityType String?
+  entityId   String?
+  createdAt  DateTime @default(now())
+
+  recipients user_notification[] @relation("NotificationRel")
+}
+
+
+model user_notification {
+  id              String   @id @default(uuid())
+  userId          String
+  notificationId  String
+  isRead          Boolean  @default(false)
+  createdAt       DateTime @default(now())
+
+  // Relations
+  user         users_data  @relation("UserNotificationRel", fields: [userId], references: [id], onDelete: Cascade)
+  notification notification @relation("NotificationRel", fields: [notificationId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([userId, isRead])
+}
+
+enum NotificationType {
+  INFO
+  SUCCESS
+  WARNING
+  ERROR
+}

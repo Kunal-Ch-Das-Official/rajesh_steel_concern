@@ -1,0 +1,23 @@
+model product_catalogue {
+  id String @id @default(uuid())
+  itemName String
+  itemDescription String
+  itemMeasurement String
+  itemWeight      Decimal @db.Decimal(10, 2) @default(0.00)
+  itemPhoto Json?
+  createdAt DateTime @default(now())
+  updatedAt DateTime? @updatedAt
+  isRemoved Boolean @default(false)
+  currentStock    Decimal @db.Decimal(10, 2) @default(0.00)
+
+
+//One purchase order many products 
+  purchaseOrders purchase_orders[] @relation("ProductCatalogue")
+
+// One Product many Production records 
+  productionRecords production_record[] @relation("ProductionRecordProduct")
+
+  currentStockRef produced_item_stock? @relation("StockOfProductCatalogue")
+
+  dispatch dispatch_items? @relation("ProductDispatch")
+}

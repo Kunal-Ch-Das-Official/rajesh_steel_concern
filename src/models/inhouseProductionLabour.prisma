@@ -1,0 +1,23 @@
+model inhouse_production_labour {
+  id String @id @default(uuid())
+
+  labourId String
+  productionId String?
+
+  machineId String?   // nullable machine
+  taskType String?    // loading / unloading / operating
+
+  workingHour Decimal @db.Decimal(10, 2) @default(0.00)
+  dateOfWork DateTime @default(now())
+  isAbsent Boolean @default(false)
+
+  labour labour_details @relation("ProductionLabourRef", fields: [labourId], references: [id], onDelete: Cascade)
+
+  production inhouse_production? @relation("InhouseProductionLabour", fields: [productionId], references: [id], onDelete: Cascade)
+
+  machine machine_list?  @relation("MachineDetails", fields: [machineId], references: [id])
+
+  @@index([productionId])
+
+  
+}
