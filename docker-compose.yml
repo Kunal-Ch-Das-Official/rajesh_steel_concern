@@ -1,0 +1,17 @@
+services:
+  admin_console:
+    image: rsc2025/admin:latest
+    container_name: admin_console
+    restart: always
+    ports:
+      - "4173:4173"
+    env_file:
+      - .env
+    security_opt:
+      - no-new-privileges:true
+    networks:
+      - rsc_network
+
+networks:
+  rsc_network:
+    driver: bridge
